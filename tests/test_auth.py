@@ -112,3 +112,35 @@ class TestAutoLoginFailure:
             with pytest.raises(RuntimeError, match="KITE_TOTP_SECRET"):
                 from kite_mcp.auth import get_authenticated_kite
                 get_authenticated_kite(creds)
+
+
+class TestRaiseForStatus:
+    """Login failures should surface Zerodha's own message, not just the HTTP code."""
+
+    def _resp(self, status, json_body=None, text="", headers=None):
+        r = mock.Mock()
+        r.ok = status < 400
+        r.status_code = status
+        r.headers = headers or {}
+        r.text = text
+        if json_body is None:
+            r.json.side_effect = ValueError("no json")
+        else:
+            r.json.return_value = json_body
+        return r
+
+    def test_ok_does_not_raise(self):
+        from kite_mcp.auth import _raise_for_status
+        _raise_for_status(self._resp(200, {"status": "success"}), "login")
+
+    def test_json_error_includes_kite_message(self):
+        from kite_mcp.auth import _raise_for_status
+        body = {"status": "error", "error_type": "UserException", "message": "Invalid username or password."}
+        with pytest.raises(RuntimeError, match="HTTP 403 UserException: Invalid username or password"):
+            _raise_for_status(self._resp(403, body), "login")
+
+    def test_cloudflare_block_is_identified(self):
+        from kite_mcp.auth import _raise_for_status
+        r = self._resp(403, None, "<html>Just a moment</html>", {"server": "cloudflare", "cf-mitigated": "challenge"})
+        with pytest.raises(RuntimeError, match="blocked before reaching Kite"):
+            _raise_for_status(r, "login")

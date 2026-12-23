@@ -20,7 +20,7 @@ def _setup_logger():
     logger = logging.getLogger("kite_mcp")
     if not logger.handlers:
         handler = RotatingFileHandler(
-            Path.home() / ".kite-mcp.log", maxBytes=5 * 1024 * 1024, backupCount=3
+            os.environ.get("KITE_MCP_LOG_FILE", str(Path.home() / ".kite-mcp.log")), maxBytes=5 * 1024 * 1024, backupCount=3
         )
         handler.setFormatter(
             logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
@@ -77,6 +77,23 @@ def get_cached_token() -> str | None:
     return None
 
 
+def _raise_for_status(resp: requests.Response, step: str) -> None:
+    """Raise with Zerodha's own error message (not just the HTTP status) on failure."""
+    if resp.ok:
+        return
+    detail = ""
+    try:
+        body = resp.json()
+        detail = f"{body.get('error_type', '')}: {body.get('message', '')}".strip(": ")
+    except ValueError:
+        if resp.headers.get("cf-mitigated") or "cloudflare" in resp.headers.get("server", ""):
+            detail = f"blocked before reaching Kite (server: {resp.headers.get('server')}, cf-mitigated: {resp.headers.get('cf-mitigated')})"
+        else:
+            detail = resp.text[:200]
+    logger.error(f"Kite {step} failed: HTTP {resp.status_code} {detail}")
+    raise RuntimeError(f"Kite {step} failed: HTTP {resp.status_code} {detail}")
+
+
 def automated_login(
     api_key: str,
     api_secret: str,
@@ -96,7 +113,7 @@ def automated_login(
         "https://kite.zerodha.com/api/login",
         data={"user_id": user_id, "password": password},
     )
-    resp.raise_for_status()
+    _raise_for_status(resp, "login")
     login_data = resp.json()
     if login_data.get("status") != "success":
         logger.error(f"Login failed: {login_data}")
@@ -115,7 +132,7 @@ def automated_login(
             "twofa_type": "totp",
         },
     )
-    resp.raise_for_status()
+    _raise_for_status(resp, "2FA")
     twofa_data = resp.json()
     if twofa_data.get("status") != "success":
         logger.error(f"Login failed: {twofa_data}")

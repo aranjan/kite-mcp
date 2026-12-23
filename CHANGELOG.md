@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Login failures now log and report Zerodha's own error message (e.g. "Invalid username or password.") instead of a bare HTTP 403
+- Log file path can be overridden with `KITE_MCP_LOG_FILE`
+
+### Fixed
+- Tests no longer write to the real `~/.kite-mcp.log`, trade audit log or token cache
+
 ## [0.1.7] - 2026-12-23
 
 ### Fixed
