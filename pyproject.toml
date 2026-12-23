@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kite-mcp"
-version = "0.1.6"
+version = "0.1.7"
 description = "MCP server for Zerodha Kite — trade Indian stocks via any MCP-compatible AI assistant"
 readme = "README.md"
 license = "MIT"
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Office/Business :: Financial :: Investment",
 ]
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.26,<2",
     "kiteconnect>=5.0.0",
     "requests>=2.28.0",
     "pyotp>=2.8.0",
