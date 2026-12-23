@@ -134,20 +134,22 @@ python3 ~/test_claude_config.py     # Config validation (if config changed)
 
 ## Build and Publish
 
+Releases publish to PyPI automatically via Trusted Publishing (`.github/workflows/publish.yml`). No API token is needed.
+
 ```bash
-# Build
-cd ~/kite-mcp && rm -rf dist/ && ./venv/bin/python -m build
-
-# Publish to PyPI
-./venv/bin/twine upload dist/* -u __token__ -p <PYPI_API_TOKEN>
-
-# Remember to:
 # 1. Bump version in pyproject.toml and src/kite_mcp/__init__.py
 # 2. Update CHANGELOG.md
-# 3. Run ruff + pytest before committing
-# 4. git commit and push
-# 5. Create GitHub release: gh release create vX.Y.Z
+# 3. Run ruff + pytest, then git commit and push to main
+# 4. Create the GitHub release from main HEAD; this triggers the publish workflow
+/opt/homebrew/bin/gh release create vX.Y.Z --title vX.Y.Z --notes "..."
+# 5. Watch it: gh run list -w publish.yml -L 1
 ```
+
+The workflow fails if the tag doesn't match the pyproject version. If a run fails, delete the release and tag before retrying: `gh release delete vX.Y.Z --cleanup-tag`.
+
+Local build check (optional): `rm -rf dist/ && ./venv/bin/python -m build && ./venv/bin/twine check dist/*`
+
+Pins to keep: `mcp>=1.26,<2` (2.x removed `mcp.server.fastmcp`), build `hatchling<1.32` (1.32+ emits Metadata 2.5, which PyPI rejected as of Dec 2026), explicit `[tool.ruff.lint] select` (ruff 0.17 widened its defaults).
 
 ## Testing
 
@@ -176,7 +178,7 @@ cd ~/kite-mcp && ./venv/bin/pytest tests/ -v
 
 | Platform | Status |
 |----------|--------|
-| PyPI | Live (v0.1.6) |
+| PyPI | Live (v0.1.7) |
 | GitHub | Public, github.com/aranjan/kite-mcp |
 | Smithery | Listed |
 | awesome-mcp-servers | PR #3891 |
