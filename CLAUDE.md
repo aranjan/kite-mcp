@@ -157,7 +157,7 @@ Pins to keep: `mcp>=1.26,<2` (2.x removed `mcp.server.fastmcp`), build `hatchlin
 cd ~/kite-mcp && ./venv/bin/pytest tests/ -v
 ```
 
-28 tests covering auth, login error reporting, server tool registration, order validation, quote fallback, and CLI.
+29 tests covering auth, login error reporting, server tool registration, order validation, quote fallback, and CLI.
 
 ## Known Limitations
 

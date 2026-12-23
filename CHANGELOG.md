@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Login failures now log and report Zerodha's own error message (e.g. "Invalid username or password.") instead of a bare HTTP 403
 - Log file path can be overridden with `KITE_MCP_LOG_FILE`
+- Auto-login checks which 2FA methods the account offers and explains how to enable External TOTP when it is missing, instead of failing at the 2FA step
 
 ### Fixed
 - Tests no longer write to the real `~/.kite-mcp.log`, trade audit log or token cache

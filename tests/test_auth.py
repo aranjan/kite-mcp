@@ -144,3 +144,18 @@ class TestRaiseForStatus:
         r = self._resp(403, None, "<html>Just a moment</html>", {"server": "cloudflare", "cf-mitigated": "challenge"})
         with pytest.raises(RuntimeError, match="blocked before reaching Kite"):
             _raise_for_status(r, "login")
+
+
+class TestTotpNotEnabled:
+    def test_clear_error_when_account_has_no_totp(self):
+        from kite_mcp.auth import automated_login
+        resp = mock.Mock(ok=True, status_code=200)
+        resp.json.return_value = {
+            "status": "success",
+            "data": {"request_id": "r1", "twofa_type": "app_code", "twofa_types": ["app_code", "sms"]},
+        }
+        with mock.patch("kite_mcp.auth.requests.Session") as S:
+            S.return_value.post.return_value = resp
+            with pytest.raises(RuntimeError, match="External TOTP is not enabled.*app_code, sms"):
+                automated_login("k", "s", "AB1234", "pw", "JBSWY3DPEHPK3PXP")
+            assert S.return_value.post.call_count == 1  # never attempts the TOTP step

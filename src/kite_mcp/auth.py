@@ -120,6 +120,16 @@ def automated_login(
         raise RuntimeError(f"Login failed: {login_data}")
 
     request_id = login_data["data"]["request_id"]
+    twofa_types = login_data["data"].get("twofa_types") or []
+    logger.debug(f"Kite 2FA types available: {twofa_types}")
+    if twofa_types and "totp" not in twofa_types:
+        msg = (
+            f"External TOTP is not enabled on this Zerodha account (available 2FA: {', '.join(twofa_types)}). "
+            "Enable it in Kite: Settings > Account > Password & Security > External 2FA TOTP, "
+            "then set KITE_TOTP_SECRET to the new secret."
+        )
+        logger.error(msg)
+        raise RuntimeError(msg)
 
     # Step 2: Submit TOTP
     totp_code = pyotp.TOTP(totp_secret).now()
