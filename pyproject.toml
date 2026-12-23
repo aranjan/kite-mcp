@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27,<1.32"]  # 1.32+ emits Metadata 2.5, not yet accepted by PyPI
 build-backend = "hatchling.build"
 
 [project]
