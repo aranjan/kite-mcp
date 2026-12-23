@@ -51,7 +51,7 @@ Your AI assistant interprets your intent, maps stock names to symbols (e.g., "In
 | `get_positions` | Today's intraday/delivery positions |
 | `get_orders` | Today's order history |
 | `get_margins` | Available funds and margins |
-| `get_quote` | Live market quotes |
+| `get_quote` | Market quotes (falls back to holdings/positions data on personal Kite apps) |
 | `get_ohlc` | Open, high, low, close data |
 | `get_historical_data` | Historical candle data (minute to daily) |
 | `get_instruments` | Search tradeable instruments across NSE, BSE, NFO, MCX |
@@ -74,7 +74,7 @@ Works with any MCP-compatible client, including:
 | Client | Platform |
 |--------|----------|
 | [Claude Desktop](https://claude.ai/download) | macOS, Windows |
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | Terminal (macOS, Linux, Windows) |
+| [Claude Code](https://code.claude.com) | Terminal (macOS, Linux, Windows) |
 | [Cursor](https://cursor.sh/) | macOS, Windows, Linux |
 | [Windsurf](https://codeium.com/windsurf) | macOS, Windows, Linux |
 | [Continue](https://continue.dev/) | VS Code, JetBrains |
@@ -100,12 +100,14 @@ You also need:
 <details>
 <summary>How to get your TOTP secret</summary>
 
-1. Log in to **console.zerodha.com**
-2. Go to **My Profile** > **Security** > **2FA Settings**
-3. Switch to an **external authenticator app** (Google Authenticator, Authy, etc.)
-4. When the QR code appears, look for a **"Can't scan? Copy this key"** link
+1. Log in to **kite.zerodha.com** (not Console)
+2. Click your **Client ID** (top right) > **My profile** > **Password & Security**
+3. Under **External 2FA TOTP**, click **Enable external TOTP** and verify with the OTP Zerodha sends
+4. When the QR code appears, click **Can't view** to reveal the key
 5. That key is your TOTP secret -- save it before completing setup
-6. Enter the 6-digit code from your authenticator to finish
+6. Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.) and enter its 6-digit code to finish
+
+Your Kite app code keeps working alongside external TOTP. If Zerodha resets your 2FA (e.g. after a password reset), external TOTP is switched off and the old secret stops working: repeat these steps and update `KITE_TOTP_SECRET`.
 
 </details>
 
