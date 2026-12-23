@@ -178,7 +178,7 @@ cd ~/kite-mcp && ./venv/bin/pytest tests/ -v
 
 | Platform | Status |
 |----------|--------|
-| PyPI | Live (v0.1.7) |
+| PyPI | Live (v0.1.8) |
 | GitHub | Public, github.com/aranjan/kite-mcp |
 | Smithery | Listed |
 | awesome-mcp-servers | PR #3891 |

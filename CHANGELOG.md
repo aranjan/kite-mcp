@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.1.8] - 2026-12-23
 
 ### Changed
 - Login failures now log and report Zerodha's own error message (e.g. "Invalid username or password.") instead of a bare HTTP 403
@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Tests no longer write to the real `~/.kite-mcp.log`, trade audit log or token cache
+- README: TOTP setup steps now point to Kite > My profile > Password & Security (not Console); `get_quote` fallback noted
 
 ## [0.1.7] - 2026-12-23
 
